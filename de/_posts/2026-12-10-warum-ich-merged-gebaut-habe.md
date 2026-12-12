@@ -11,6 +11,7 @@ image: "/assets/blog/warum-ich-merged-gebaut-habe/gemini-generated-image-w2tl2jw
 image_ai_generated: true
 lang: de
 permalink: "/de/blog/warum-ich-merged-gebaut-habe/"
+call_to_action: false
 ---
 
 {% raw %}
@@ -20,7 +21,7 @@ Ich habe Merged gebaut, weil ich meine kleinen Apps bekannter machen möchte, oh
 
 ## Ideen ausprobieren, Neues lernen
 
-Ich bin Software Engineer und spiele gern mit Ideen herum. Dabei geht es mir nicht nur darum, Probleme zu lösen, sondern auch darum, Neues zu lernen. Mit der Zeit sind so einige kleine Apps entstanden. Meist lösen sie ein Problem, das ich selbst habe, und vermutlich haben es auch andere. Deshalb würde ich sie gern bekannter machen.
+Ich bin [Software Engineer](/blog/that-s-me/) und spiele gern mit Ideen herum. Dabei geht es mir nicht nur darum, Probleme zu lösen, sondern auch darum, Neues zu lernen. Mit der Zeit sind so einige kleine Apps entstanden. Meist lösen sie ein Problem, das ich selbst habe, und vermutlich haben es auch andere. Deshalb würde ich sie gern bekannter machen.
 
 ## Sichtbar werden ohne Social Media
 
