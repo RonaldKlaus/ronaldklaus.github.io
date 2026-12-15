@@ -4,9 +4,10 @@ title: Warum ich Merged gebaut habe
 description: Ich baue kleine Apps, bin aber nicht auf Social Media. Wie ich sie trotzdem bekannter machen will – und warum daraus Merged entstanden ist.
 excerpt: Ich baue kleine Apps, bin aber nicht auf Social Media. Wie ich sie trotzdem bekannter machen will – und warum daraus Merged entstanden ist.
 excerpt_separator: ''
-date: 2026-12-10 09:06:04 +0100
+date: 2026-12-15 00:00:00 +0100
 author: ronald-klaus
 ai_assisted: true
+reviewed_by: Ronald Klaus
 image: "/assets/blog/warum-ich-merged-gebaut-habe/gemini-generated-image-w2tl2jw2tl2jw2tl.webp"
 image_ai_generated: true
 lang: de
