@@ -1,0 +1,90 @@
+---
+layout: merged-page
+---
+{%- comment -%}
+  Written by Merged (merged-app.de). The page of one author, in the main
+  language: name, role, short profile and links from
+  _data/merged-authors.yml (key: page.author), then the author's articles
+  in every language, newest first.
+{%- endcomment -%}
+{%- assign merged = site.data.merged -%}
+{%- assign lang = page.lang | default: merged.default_language -%}
+{%- assign language = merged.languages[lang] | default: merged.languages[merged.default_language] -%}
+{%- assign t = merged.texts[lang] | default: merged.texts[merged.default_language] -%}
+{%- assign author = site.data["merged-authors"][page.author] -%}
+{%- comment -%}
+  Job title and bio in the language of the page (the main language) only:
+  texts[lang], or for an entry without texts (written before Merged kept
+  them per language) its own, when the page is in the main language.
+  Known: such an entry still on the website after the main language
+  changed (only when someone changed it on GitHub, so Merged left it
+  alone) shows the texts of the former main language here.
+{%- endcomment -%}
+{%- assign author_texts = nil -%}
+{%- if author.texts -%}{%- assign author_texts = author.texts[lang] -%}{%- elsif lang == merged.default_language -%}{%- assign author_texts = author -%}{%- endif -%}
+{%- assign name = author.name | default: page.title | default: page.author -%}
+{%- assign name_html = name | escape | replace: "\", "\\\\" -%}
+<header class="merged-profile">
+  <span class="merged-avatar" aria-hidden="true">{{ name | slice: 0 | escape }}</span>
+  <div>
+    <h1>{{ name | escape }}</h1>
+    {%- if author_texts.job_title %}
+    <p class="merged-author-role">{{ author_texts.job_title | escape }}</p>
+    {%- endif %}
+  </div>
+</header>
+{%- if author_texts.bio %}
+<p class="merged-bio">{{ author_texts.bio | escape | newline_to_br }}</p>
+{%- endif %}
+{%- if author.same_as and author.same_as.size > 0 %}
+<h2>{{ t.author_links | escape }}</h2>
+<ul class="merged-links">
+  {%- for link in author.same_as %}
+  {%- assign scheme = link | slice: 0, 8 %}
+  {%- if scheme == "https://" %}
+  {%- assign parts = link | split: "/" %}
+  <li><a href="{{ link | escape }}" rel="me noopener">{{ parts[2] | default: link | escape }}</a></li>
+  {%- endif %}
+  {%- endfor %}
+</ul>
+{%- endif %}
+{%- assign count = 0 -%}
+{%- capture list_html -%}
+{%- for post in site.posts -%}
+  {%- if post.author == page.author -%}
+    {%- assign count = count | plus: 1 %}
+    {%- assign post_lang = post.lang | default: merged.default_language %}
+    <li{% if post_lang != lang %} lang="{{ post_lang | escape }}"{% endif %}><a href="{{ post.url | relative_url | escape }}">{{ post.title | escape }}</a> {% include merged-date.html date=post.date %}</li>
+  {%- endif -%}
+{%- endfor -%}
+{%- endcapture -%}
+{%- if count > 0 %}
+<section class="merged-related" aria-labelledby="merged-articles">
+  <h2 id="merged-articles">{{ t.articles_by | escape | replace: "[name]", name_html }}</h2>
+  <ul>{{ list_html }}
+  </ul>
+</section>
+{%- endif %}
+<p class="merged-all"><a href="{{ language.blog.url | relative_url | escape }}">{{ t.all_articles | escape }}</a></p>
+{%- assign url = page.url | absolute_url %}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "ProfilePage",
+  "url": {% include merged-json.html value=url %},
+  "mainEntity": {
+    "@type": "Person",
+    "name": {% include merged-json.html value=name %},
+    {%- if author_texts.job_title %}
+    "jobTitle": {% include merged-json.html value=author_texts.job_title %},
+    {%- endif %}
+    {%- if author_texts.bio %}
+    "description": {% include merged-json.html value=author_texts.bio %},
+    {%- endif %}
+    {%- if author.same_as %}
+    "sameAs": {% include merged-json.html value=author.same_as %},
+    {%- endif %}
+    "url": {% include merged-json.html value=url %}
+  }
+}
+</script>

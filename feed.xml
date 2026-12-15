@@ -1,0 +1,109 @@
+---
+layout: null
+sitemap: false
+---
+{%- comment -%}
+  Written by Merged (merged-app.de): the Atom feed of the website at
+  /feed.xml, in place of the one jekyll-feed would generate (it skips a
+  feed.xml that is there). Merged only writes it for a website that had
+  no feed. Like feed.xml of jekyll-feed 0.18 (MIT License, Copyright (c)
+  2015-present Ben Balter and jekyll-feed contributors) for the posts,
+  with every output escaped, except the author: for an article Merged
+  wrote (layout merged-post) the name comes from _data/merged-authors.yml,
+  where jekyll-feed would look in _data/authors.yml and show the slug.
+  The website's own _data/authors.yml isn't read.
+{%- endcomment -%}
+<?xml version="1.0" encoding="utf-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom"{% if site.lang %} xml:lang="{{ site.lang | xml_escape }}"{% endif %}>
+<generator uri="https://jekyllrb.com/" version="{{ jekyll.version | xml_escape }}">Jekyll</generator>
+<link href="{{ page.url | absolute_url | xml_escape }}" rel="self" type="application/atom+xml" />
+<link href="{{ '/' | absolute_url | xml_escape }}" rel="alternate" type="text/html"{% if site.lang %} hreflang="{{ site.lang | xml_escape }}"{% endif %} />
+<updated>{{ site.time | date_to_xmlschema | xml_escape }}</updated>
+<id>{{ page.url | absolute_url | xml_escape }}</id>
+{%- assign title = site.title | default: site.name %}
+{%- if title %}
+<title type="html">{{ title | smartify | xml_escape }}</title>
+{%- endif %}
+{%- if site.description %}
+<subtitle>{{ site.description | xml_escape }}</subtitle>
+{%- endif %}
+{%- if site.feed.icon %}
+{%- assign feed_icon = site.feed.icon %}
+{%- unless feed_icon contains "://" %}{% assign feed_icon = feed_icon | absolute_url %}{% endunless %}
+<icon>{{ feed_icon | xml_escape }}</icon>
+{%- endif %}
+{%- if site.feed.logo %}
+{%- assign feed_logo = site.feed.logo %}
+{%- unless feed_logo contains "://" %}{% assign feed_logo = feed_logo | absolute_url %}{% endunless %}
+<logo>{{ feed_logo | xml_escape }}</logo>
+{%- endif %}
+{%- if site.author %}
+<author>
+<name>{{ site.author.name | default: site.author | xml_escape }}</name>
+{%- if site.author.email %}
+<email>{{ site.author.email | xml_escape }}</email>
+{%- endif %}
+{%- if site.author.uri %}
+<uri>{{ site.author.uri | xml_escape }}</uri>
+{%- endif %}
+</author>
+{%- endif %}
+{%- assign posts = site.posts %}
+{%- unless site.show_drafts %}
+{%- assign posts = posts | where_exp: "post", "post.draft != true" %}
+{%- endunless %}
+{%- assign posts = posts | sort: "date" | reverse %}
+{%- assign posts_limit = site.feed.posts_limit | default: 10 %}
+{%- assign cdata_end_token = "]]>" %}
+{%- assign cdata_end_token_escaped = "]]]]><![CDATA[>" %}
+{%- for post in posts limit: posts_limit %}
+<entry{% if post.lang %} xml:lang="{{ post.lang | xml_escape }}"{% endif %}>
+{%- assign post_title = post.title | smartify | strip_html | normalize_whitespace | xml_escape %}
+<title type="html">{{ post_title }}</title>
+<link href="{{ post.url | absolute_url | xml_escape }}" rel="alternate" type="text/html" title="{{ post_title }}" />
+<published>{{ post.date | date_to_xmlschema | xml_escape }}</published>
+<updated>{{ post.last_modified_at | default: post.date | date_to_xmlschema | xml_escape }}</updated>
+<id>{{ post.id | absolute_url | xml_escape }}</id>
+{%- assign excerpt_only = post.feed.excerpt_only | default: site.feed.excerpt_only %}
+{%- unless excerpt_only %}
+{%- assign post_texts = site.data.merged.texts[post.lang] | default: site.data.merged.texts[site.data.merged.default_language] %}
+{%- capture post_content_html %}{% include merged-ai-images.html html=post.content label=post_texts.ai_image %}{% endcapture %}
+<content type="html" xml:base="{{ post.url | absolute_url | xml_escape }}"><![CDATA[{{ post_content_html | strip | replace: cdata_end_token, cdata_end_token_escaped }}]]></content>
+{%- endunless %}
+{%- assign post_author = post.author | default: post.authors[0] | default: site.author %}
+{%- if post.layout == "merged-post" and post.author %}{% assign post_author = site.data["merged-authors"][post.author] | default: post_author %}{% endif %}
+{%- assign post_author_email = post_author.email | default: nil %}
+{%- assign post_author_uri = post_author.uri | default: nil %}
+{%- assign post_author_name = post_author.name | default: post_author %}
+<author>
+<name>{{ post_author_name | default: "" | xml_escape }}</name>
+{%- if post_author_email %}
+<email>{{ post_author_email | xml_escape }}</email>
+{%- endif %}
+{%- if post_author_uri %}
+<uri>{{ post_author_uri | xml_escape }}</uri>
+{%- endif %}
+</author>
+{%- if post.category %}
+<category term="{{ post.category | xml_escape }}" />
+{%- elsif post.categories %}
+{%- for category in post.categories %}
+<category term="{{ category | xml_escape }}" />
+{%- endfor %}
+{%- endif %}
+{%- for tag in post.tags %}
+<category term="{{ tag | xml_escape }}" />
+{%- endfor %}
+{%- assign post_summary = post.description | default: post.excerpt %}
+{%- if post_summary and post_summary != empty %}
+<summary type="html"><![CDATA[{{ post_summary | strip_html | normalize_whitespace | replace: cdata_end_token, cdata_end_token_escaped }}]]></summary>
+{%- endif %}
+{%- assign post_image = post.image.path | default: post.image %}
+{%- if post_image %}
+{%- unless post_image contains "://" %}{% assign post_image = post_image | absolute_url %}{% endunless %}
+<media:thumbnail xmlns:media="http://search.yahoo.com/mrss/" url="{{ post_image | xml_escape }}" />
+<media:content medium="image" url="{{ post_image | xml_escape }}" xmlns:media="http://search.yahoo.com/mrss/" />
+{%- endif %}
+</entry>
+{%- endfor %}
+</feed>

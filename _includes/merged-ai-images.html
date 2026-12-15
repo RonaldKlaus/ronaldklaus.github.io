@@ -1,0 +1,35 @@
+{%- comment -%}
+  Written by Merged (merged-app.de). Images made by an AI in
+  rendered HTML (include.html), for the article page and feed.xml:
+  kramdown writes their Markdown title "ai-generated" (or "ai-generated
+  <title>") as title attribute. Without a plugin (GitHub Pages allows none)
+  this rewrites the HTML like MergedBlog::Html#with_ai_labels: the image
+  goes into <span class="mg-ai-image" role="img" aria-label="<alt> (<label>)">
+  with the visible label (include.label) next to it (aria-hidden), the
+  marker leaves the title, so it's no tooltip; an empty title goes, too.
+  kramdown escapes < > & " in attributes, so the first > ends the tag and
+  alt is already escaped. Code blocks hold &lt;img, not <img. Not supported:
+  raw HTML in the Markdown whose <img> has an unescaped > in an attribute
+  before the title (the tag would end there).
+{%- endcomment -%}
+{%- assign merged_ai_label = include.label | default: "AI-generated" -%}
+{%- assign merged_ai_parts = include.html | split: "<img " -%}
+{%- for merged_ai_part_html in merged_ai_parts -%}
+  {%- assign merged_ai_tag_html = merged_ai_part_html | split: ">" | first -%}
+  {%- assign merged_ai_marked = false -%}
+  {%- if forloop.first == false -%}
+    {%- if merged_ai_tag_html contains ' title="ai-generated"' or merged_ai_tag_html contains ' title="ai-generated ' -%}{%- assign merged_ai_marked = true -%}{%- endif -%}
+  {%- endif -%}
+  {%- if forloop.first -%}
+    {{ merged_ai_part_html }}
+  {%- elsif merged_ai_marked -%}
+    {%- assign merged_ai_rest_html = merged_ai_part_html | remove_first: merged_ai_tag_html | remove_first: ">" -%}
+    {%- assign merged_ai_image_html = merged_ai_tag_html | replace_first: ' title="ai-generated"', "" | replace_first: ' title="ai-generated ', ' title="' | replace_first: ' title=""', "" -%}
+    {%- assign merged_ai_alt_html = "" -%}
+    {%- assign merged_ai_alt_parts = merged_ai_tag_html | split: ' alt="' -%}
+    {%- if merged_ai_alt_parts.size > 1 -%}{%- assign merged_ai_alt_html = merged_ai_alt_parts[1] | split: '"' | first | strip -%}{%- endif -%}
+    <span class="mg-ai-image" role="img" aria-label="{% if merged_ai_alt_html != "" %}{{ merged_ai_alt_html }} ({% endif %}{{ merged_ai_label | escape }}{% if merged_ai_alt_html != "" %}){% endif %}"><img {{ merged_ai_image_html }}><span class="mg-ai-image-label" aria-hidden="true">{{ merged_ai_label | escape }}</span></span>{{ merged_ai_rest_html }}
+  {%- else -%}
+    <img {{ merged_ai_part_html }}
+  {%- endif -%}
+{%- endfor -%}

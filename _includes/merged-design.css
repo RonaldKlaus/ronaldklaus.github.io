@@ -1,0 +1,11 @@
+/* The design values of the blog, written by Merged. */
+:root {
+  --merged-primary: #ff3300;
+  --merged-on-primary: #111111;
+  --merged-link: #c22700;
+  --merged-text: #111111;
+  --merged-background: #e5e5e5;
+  --merged-wordmark: #fa3200;
+  --merged-heading-font: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --merged-body-font: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}

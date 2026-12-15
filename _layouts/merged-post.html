@@ -1,0 +1,192 @@
+---
+layout: merged-page
+---
+{%- comment -%}
+  Written by Merged (merged-app.de). One article: title, date, text, author
+  box with the note on AI assistance, call to action, related articles and
+  JSON-LD (BlogPosting, FAQPage). Merged writes the frontmatter
+  (Frameworks::Jekyll), the author comes from _data/merged-authors.yml.
+{%- endcomment -%}
+{%- assign merged = site.data.merged -%}
+{%- assign lang = page.lang | default: merged.default_language -%}
+{%- assign language = merged.languages[lang] | default: merged.languages[merged.default_language] -%}
+{%- assign t = merged.texts[lang] | default: merged.texts[merged.default_language] -%}
+{%- assign author = nil -%}
+{%- if page.author -%}{%- assign author = site.data["merged-authors"][page.author] -%}{%- endif -%}
+{%- comment -%}
+  Job title in the language of the article only, never another one's:
+  texts[lang], or for an entry without texts (written before Merged kept
+  them per language) its own, when the article is in the main language.
+{%- endcomment -%}
+{%- assign author_texts = nil -%}
+{%- if author.texts -%}{%- assign author_texts = author.texts[lang] -%}{%- elsif lang == merged.default_language -%}{%- assign author_texts = author -%}{%- endif -%}
+{%- capture author_url -%}{{ merged.author_pages }}{{ page.author }}/{%- endcapture -%}
+{%- assign reviewer = page.reviewed_by | strip -%}
+{%- assign reviewer_fill = reviewer | replace: "\", "\\\\" -%}
+{%- assign ai = false -%}
+{%- if page.ai_assisted == true -%}{%- assign ai = true -%}{%- endif -%}
+{%- capture disclosure -%}
+  {%- if reviewer != "" -%}
+    {%- if ai -%}{{ t.disclosure.ai_reviewed | replace: "[name]", reviewer_fill }}{%- else -%}{{ t.disclosure.reviewed | replace: "[name]", reviewer_fill }}{%- endif -%}
+  {%- elsif ai -%}{{ t.disclosure.ai }}{%- endif -%}
+{%- endcapture -%}
+{%- assign cta = language.call_to_action -%}
+{%- if page.call_to_action == false -%}
+  {%- assign cta = nil -%}
+{%- elsif page.call_to_action.url and page.call_to_action.text -%}
+  {%- comment -%} Only a path on the website or an https address, as BlogTemplate::LINK. {%- endcomment -%}
+  {%- assign cta_start = page.call_to_action.url | slice: 0, 2 -%}
+  {%- assign cta_first = page.call_to_action.url | slice: 0, 1 -%}
+  {%- assign cta_scheme = page.call_to_action.url | slice: 0, 8 -%}
+  {%- if cta_scheme == "https://" or cta_first == "/" and cta_start != "//" -%}{%- assign cta = page.call_to_action -%}{%- endif -%}
+{%- endif -%}
+{%- capture content_html -%}{% include merged-ai-images.html html=content label=t.ai_image %}{%- endcapture -%}
+<article class="merged-article">
+  <header class="merged-article-header">
+    <p class="merged-kicker"><a href="{{ language.blog.url | relative_url | escape }}">{{ language.blog.title | escape }}</a> <span aria-hidden="true">{{ t.separator | escape }}</span> {% include merged-date.html date=page.date %}</p>
+    <h1>{{ page.title | escape }}</h1>
+    {%- assign published_day = page.date | date: "%Y-%m-%d" -%}
+    {%- assign modified_day = page.last_modified_at | date: "%Y-%m-%d" -%}
+    {%- if author or page.last_modified_at and modified_day != published_day %}
+    <p class="merged-meta">
+      {%- if author -%}
+      {%- capture author_link_html -%}<a href="{{ author_url | relative_url | escape }}">{{ author.name | escape | replace: "\", "\\\\" }}</a>{%- endcapture -%}
+      <span>{{ t.by | escape | replace: "[author]", author_link_html }}</span>
+      {%- endif -%}
+      {%- if page.last_modified_at and modified_day != published_day -%}
+      {%- capture modified_html -%}{% include merged-date.html date=page.last_modified_at %}{%- endcapture -%}
+      {%- if author %} <span aria-hidden="true">{{ t.separator | escape }}</span> {% endif -%}
+      <span>{{ t.updated_on | escape | replace: "[date]", modified_html }}</span>
+      {%- endif -%}
+    </p>
+    {%- endif %}
+    {%- if page.translation_key -%}
+    {%- for post in site.posts -%}
+    {%- if post.translation_key == page.translation_key and post.url != page.url and post.lang %}
+    <p class="merged-translation"><a href="{{ post.url | relative_url | escape }}" hreflang="{{ post.lang | escape }}" lang="{{ post.lang | escape }}">{{ merged.texts[post.lang].read_in | escape }}</a></p>
+    {%- endif -%}
+    {%- endfor -%}
+    {%- endif %}
+  </header>
+
+  <div class="merged-content">
+{{ content_html }}
+  </div>
+
+  <footer class="merged-article-footer">
+    {%- if author %}
+    <div class="merged-author-box">
+      <span class="merged-avatar" aria-hidden="true">{{ author.name | slice: 0 | escape }}</span>
+      <span>
+        <a class="merged-author-name" href="{{ author_url | relative_url | escape }}">{{ author.name | escape }}</a>
+        {%- if author_texts.job_title %}
+        <span class="merged-author-role">{{ author_texts.job_title | escape }}</span>
+        {%- endif %}
+      </span>
+    </div>
+    {%- endif %}
+    {%- if disclosure != "" %}
+    <p class="merged-disclosure">{{ disclosure | escape }}</p>
+    {%- endif %}
+    {%- if cta %}
+    <p><a class="merged-button" href="{{ cta.url | relative_url | escape }}">{{ cta.text | escape }}</a></p>
+    {%- endif %}
+  </footer>
+</article>
+
+{%- assign related_count = 0 -%}
+{%- capture related_html -%}
+{%- for post in site.posts -%}
+  {%- assign post_lang = post.lang | default: merged.default_language -%}
+  {%- if related_count < 3 and post.url != page.url and post_lang == lang -%}
+    {%- assign related_count = related_count | plus: 1 %}
+    <li><a href="{{ post.url | relative_url | escape }}">{{ post.title | escape }}</a> {% include merged-date.html date=post.date %}</li>
+  {%- endif -%}
+{%- endfor -%}
+{%- endcapture -%}
+{%- if related_count > 0 %}
+<section class="merged-related" aria-labelledby="merged-related">
+  <h2 id="merged-related">{{ t.related | escape }}</h2>
+  <ul>{{ related_html }}
+  </ul>
+</section>
+{%- endif %}
+<p class="merged-all"><a href="{{ language.blog.url | relative_url | escape }}">{{ t.all_articles | escape }}</a></p>
+
+{%- assign published = page.date | date_to_xmlschema -%}
+{%- assign modified = published -%}
+{%- if page.last_modified_at -%}{%- assign modified = page.last_modified_at | date_to_xmlschema -%}{%- endif -%}
+{%- assign url = page.url | absolute_url -%}
+{%- assign home = "/" | absolute_url %}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": {% include merged-json.html value=page.title %},
+  {%- if page.description %}
+  "description": {% include merged-json.html value=page.description %},
+  {%- endif %}
+  "datePublished": {% include merged-json.html value=published %},
+  "dateModified": {% include merged-json.html value=modified %},
+  "inLanguage": {% include merged-json.html value=lang %},
+  "url": {% include merged-json.html value=url %},
+  "mainEntityOfPage": {% include merged-json.html value=url %},
+  {%- if author %}
+  {%- assign author_absolute_url = author_url | absolute_url %}
+  "author": {
+    "@type": "Person",
+    "name": {% include merged-json.html value=author.name %},
+    {%- if author_texts.job_title %}
+    "jobTitle": {% include merged-json.html value=author_texts.job_title %},
+    {%- endif %}
+    {%- if author.same_as %}
+    "sameAs": {% include merged-json.html value=author.same_as %},
+    {%- endif %}
+    "url": {% include merged-json.html value=author_absolute_url %}
+  },
+  {%- endif %}
+  {%- if page.image %}
+  {%- assign image = page.image | absolute_url %}
+  "image": {% include merged-json.html value=image %},
+  {%- endif %}
+  {%- if page.tags and page.tags.size > 0 %}
+  {%- assign keywords = page.tags | join: ", " %}
+  "keywords": {% include merged-json.html value=keywords %},
+  {%- endif %}
+  {%- if disclosure != "" %}
+  {%- if reviewer != "" %}
+  "editor": { "@type": "Person", "name": {% include merged-json.html value=reviewer %} },
+  {%- endif %}
+  {%- if ai %}
+  "contributor": { "@type": "SoftwareApplication", "name": {% include merged-json.html value=t.disclosure.ai_contributor %} },
+  {%- endif %}
+  "creditText": {% include merged-json.html value=disclosure %},
+  {%- endif %}
+  "publisher": {
+    "@type": "Organization",
+    "name": {% include merged-json.html value=merged.site_name %},
+    {%- if merged.logo %}
+    {%- assign logo = merged.logo | absolute_url %}
+    "logo": { "@type": "ImageObject", "url": {% include merged-json.html value=logo %} },
+    {%- endif %}
+    "url": {% include merged-json.html value=home %}
+  }
+}
+</script>
+{%- if page.faq and page.faq.size > 0 %}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {%- for entry in page.faq %}
+    {
+      "@type": "Question",
+      "name": {% include merged-json.html value=entry.question %},
+      "acceptedAnswer": { "@type": "Answer", "text": {% include merged-json.html value=entry.answer %} }
+    }{% unless forloop.last %},{% endunless %}
+    {%- endfor %}
+  ]
+}
+</script>
+{%- endif %}

@@ -1,0 +1,105 @@
+{%- comment -%}
+  Written by Merged (merged-app.de). The frame of every blog page: head tags,
+  header with logo and the way back to the website, footer. Texts come from
+  _data/merged.yml in the language of the page.
+{%- endcomment -%}
+{%- assign merged = site.data.merged -%}
+{%- assign lang = page.lang | default: merged.default_language -%}
+{%- assign language = merged.languages[lang] | default: merged.languages[merged.default_language] -%}
+{%- assign t = merged.texts[lang] | default: merged.texts[merged.default_language] -%}
+{%- assign wordmark = merged.wordmark | default: merged.site_name -%}
+{%- comment -%} replace runs gsub, where a backslash in a name would act as a back reference: names are doubled first. {%- endcomment -%}
+{%- assign site_name_html = merged.site_name | escape | replace: "\", "\\\\" -%}
+{%- assign title = page.title -%}
+{%- assign description = page.description -%}
+{%- if page.layout == "merged-author" -%}
+  {%- assign profile = site.data["merged-authors"][page.author] -%}
+  {%- assign title = profile.name | default: page.title | default: page.author -%}
+  {%- capture newline %}
+{% endcapture -%}
+  {%- comment -%}
+    The bio in the language of the page only, as merged-author.html shows
+    it (also its known case: an entry without texts left from before the
+    main language changed gives the former main language's bio).
+  {%- endcomment -%}
+  {%- assign profile_texts = nil -%}
+  {%- if profile.texts -%}{%- assign profile_texts = profile.texts[lang] -%}{%- elsif lang == merged.default_language -%}{%- assign profile_texts = profile -%}{%- endif -%}
+  {%- if profile_texts.bio -%}{%- assign description = profile_texts.bio | replace: newline, " " | truncate: 160 -%}{%- endif -%}
+{%- endif -%}
+<!doctype html>
+<html lang="{{ lang | escape }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+{%- assign title_html = title | escape | replace: "\", "\\\\" %}
+<title>{{ t.title_format | escape | replace: "[title]", title_html | replace: "[name]", site_name_html }}</title>
+{%- if description %}
+<meta name="description" content="{{ description | escape }}">
+{%- endif %}
+{%- comment -%} canonical_url in the frontmatter: the page's canonical address, else its own. {%- endcomment -%}
+{%- assign canonical = page.canonical_url | default: page.url | absolute_url %}
+<link rel="canonical" href="{{ canonical | escape }}">
+{%- if page.translation_key %}
+<link rel="alternate" hreflang="{{ lang | escape }}" href="{{ page.url | absolute_url | escape }}">
+{%- for post in site.posts -%}
+{%- if post.translation_key == page.translation_key and post.url != page.url and post.lang %}
+<link rel="alternate" hreflang="{{ post.lang | escape }}" href="{{ post.url | absolute_url | escape }}">
+{%- endif -%}
+{%- endfor -%}
+{%- endif %}
+<link rel="alternate" type="application/atom+xml" title="{{ t.feed_title | escape | replace: "[name]", site_name_html }}" href="{{ '/feed.xml' | relative_url | escape }}">
+{%- if page.layout == "merged-post" %}
+<meta property="og:type" content="article">
+{%- else %}
+<meta property="og:type" content="website">
+{%- endif %}
+<meta property="og:site_name" content="{{ merged.site_name | escape }}">
+<meta property="og:url" content="{{ canonical | escape }}">
+<meta property="og:title" content="{{ title | escape }}">
+{%- if description %}
+<meta property="og:description" content="{{ description | escape }}">
+{%- endif %}
+{%- if page.image %}
+<meta property="og:image" content="{{ page.image | absolute_url | escape }}">
+{%- endif %}
+<meta property="og:locale" content="{{ t.og_locale | escape }}">
+{%- if page.layout == "merged-post" %}
+<meta property="article:published_time" content="{{ page.date | date_to_xmlschema | escape }}">
+<meta property="article:modified_time" content="{{ page.last_modified_at | default: page.date | date_to_xmlschema | escape }}">
+{%- endif %}
+<style>
+{% include merged-design.css %}
+{% include merged-blog.css %}
+</style>
+</head>
+<body class="merged">
+<a class="merged-skip" href="#merged-main">{{ t.skip_to_content | escape }}</a>
+<header class="merged-header">
+  <div class="merged-bar">
+    <a class="merged-brand" href="{{ language.blog.url | relative_url | escape }}">
+      {%- if merged.logo -%}
+      <img src="{{ merged.logo | relative_url | escape }}" alt="{{ wordmark | escape }}">
+      {%- else -%}
+      {{ wordmark | escape }}
+      {%- endif -%}
+    </a>
+    <a class="merged-back" href="{{ '/' | relative_url | escape }}">{{ t.back_to_website | escape }}</a>
+  </div>
+</header>
+<main id="merged-main" class="merged-main">
+{{ content }}
+</main>
+<footer class="merged-footer">
+  <div class="merged-bar">
+    <p>
+      {%- assign year = site.time | date: "%Y" -%}
+      <span>{{ t.copyright | escape | replace: "[year]", year | replace: "[name]", site_name_html }}</span>
+      {%- for link in merged.footer_links %}
+      <span aria-hidden="true">{{ t.separator | escape }}</span> <a href="{{ link.url | relative_url | escape }}">{{ link.text | escape }}</a>
+      {%- endfor %}
+    </p>
+    <p><a class="merged-made-with" href="{{ t.made_with_url | escape }}" rel="nofollow">{{ t.made_with | escape }}</a></p>
+  </div>
+</footer>
+</body>
+</html>

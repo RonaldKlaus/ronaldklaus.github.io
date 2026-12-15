@@ -1,0 +1,105 @@
+# Written by Merged (merged-app.de) for the blog layouts merged-*.
+site_name: Ronald Klaus Portfolio
+wordmark: Ronald Klaus
+default_language: en
+author_pages: "/blog/authors/"
+footer_links: []
+languages:
+  en:
+    blog:
+      url: "/blog/"
+      title: Blog
+  de:
+    blog:
+      url: "/de/blog/"
+      title: Blog
+filter_languages:
+- de
+- en
+texts:
+  de:
+    ai_image: KI-generiert
+    all_articles: Alle Artikel
+    articles_by: Artikel von [name]
+    author_links: Links
+    back_to_website: Zurück zur Website
+    by: von [author]
+    copyright: "© [year] [name]"
+    date_format: "[day]. [month] [year]"
+    empty: Noch keine Artikel.
+    feed: RSS-Feed
+    feed_title: Blog von [name]
+    filter_all: Alle
+    filter_label: Sprache
+    language_name: Deutsch
+    made_with: with love by merged
+    made_with_url: https://merged-app.de/
+    og_locale: de_DE
+    read_in: Auf Deutsch lesen
+    related: Ähnliche Artikel
+    separator: "·"
+    skip_to_content: Zum Inhalt springen
+    title_format: "[title] – [name]"
+    updated_on: aktualisiert am [date]
+    disclosure:
+      ai: Mit KI-Unterstützung geschrieben.
+      ai_reviewed: Mit KI-Unterstützung geschrieben, von [name] geprüft und veröffentlicht.
+      reviewed: Geschrieben und geprüft von [name].
+      ai_contributor: KI-Unterstützung
+    months:
+    -
+    - Januar
+    - Februar
+    - März
+    - April
+    - Mai
+    - Juni
+    - Juli
+    - August
+    - September
+    - Oktober
+    - November
+    - Dezember
+  en:
+    ai_image: AI-generated
+    all_articles: All articles
+    articles_by: Articles by [name]
+    author_links: Links
+    back_to_website: Back to the website
+    by: by [author]
+    copyright: "© [year] [name]"
+    date_format: "[month] [day], [year]"
+    empty: No articles yet.
+    feed: RSS feed
+    feed_title: "[name] blog"
+    filter_all: All
+    filter_label: Language
+    language_name: English
+    made_with: with love by merged
+    made_with_url: https://merged-app.de/en/
+    og_locale: en_US
+    read_in: Read in English
+    related: Related articles
+    separator: "·"
+    skip_to_content: Skip to content
+    title_format: "[title] – [name]"
+    updated_on: updated on [date]
+    disclosure:
+      ai: Written with AI assistance.
+      ai_reviewed: Written with AI assistance, reviewed and published by [name].
+      reviewed: Written and reviewed by [name].
+      ai_contributor: AI assistance
+    months:
+    -
+    - January
+    - February
+    - March
+    - April
+    - May
+    - June
+    - July
+    - August
+    - September
+    - October
+    - November
+    - December
