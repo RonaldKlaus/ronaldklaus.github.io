@@ -4,3 +4,9 @@ exclude:
   - REDESIGN.md
   - serve.sh
   - scripts
+
+timezone: Europe/Berlin
+plugins:
+  - jekyll-feed
+  - jekyll-sitemap
+  - jekyll-redirect-from

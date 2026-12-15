@@ -1,0 +1,18 @@
+{%- comment -%}
+  Written by Merged (merged-app.de): the page jekyll-redirect-from shows at
+  an old address, in the blog's language. The plugin takes this layout for
+  every redirect of the website instead of its own English one. Like its
+  redirect.html (jekyll-redirect-from 0.17, MIT License, Copyright (c)
+  2014-present Parker Moore and the jekyll-redirect-from contributors):
+  meta refresh, canonical and noindex, every output escaped, no script.
+{%- endcomment -%}
+<!DOCTYPE html>
+<html lang="en">
+  <meta charset="utf-8">
+  <title>Redirecting …</title>
+  <link rel="canonical" href="{{ page.redirect.to | escape }}">
+  <meta http-equiv="refresh" content="0; url={{ page.redirect.to | escape }}">
+  <meta name="robots" content="noindex">
+  <h1>Redirecting …</h1>
+  <a href="{{ page.redirect.to | escape }}">Go to the new address</a>
+</html>

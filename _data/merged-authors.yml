@@ -1,0 +1,16 @@
+---
+ronald-klaus:
+  name: Ronald Klaus
+  language: en
+  job_title: Senior Software Engineer
+  bio: Father | Creator | Product Engineer | Problem Solver
+  texts:
+    de:
+      job_title: Senior Software Engineer
+      bio: Papa | Ersteller | Product Engineer | Problemlöser
+    en:
+      job_title: Senior Software Engineer
+      bio: Father | Creator | Product Engineer | Problem Solver
+  url: https://ronald-klaus.de/blog/authors/ronald-klaus/
+  same_as:
+  - https://ronald-klaus.de

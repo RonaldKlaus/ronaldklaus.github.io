@@ -1,0 +1,98 @@
+---
+layout: merged-page
+---
+{%- comment -%}
+  Written by Merged (merged-app.de). The overview of every language's
+  articles, newest first, each with its language code, in the frame of the
+  page's language. Articles without lang count as the main language.
+  page.filter (a filter page) shows only that language's articles, all of
+  them when it has none, like ?lang= in the gem merged-blog. The filter
+  links only appear with articles in more than one blog language.
+  page.canonical_url is the address BlogTemplate gives every overview.
+{%- endcomment -%}
+{%- assign merged = site.data.merged -%}
+{%- assign lang = page.lang | default: merged.default_language -%}
+{%- assign language = merged.languages[lang] | default: merged.languages[merged.default_language] -%}
+{%- assign t = merged.texts[lang] | default: merged.texts[merged.default_language] -%}
+{%- comment -%}
+  One pass over the articles: every teaser goes into all_html, those of
+  page.filter also into filtered_html, and their languages into
+  post_languages as |de||en|... for the filter links.
+{%- endcomment -%}
+{%- assign post_languages = "" -%}
+{%- assign filtered_count = 0 -%}
+{%- assign all_html = "" -%}
+{%- assign filtered_html = "" -%}
+{%- for post in site.posts -%}
+  {%- assign post_lang = post.lang | default: merged.default_language -%}
+  {%- assign post_languages = post_languages | append: "|" | append: post_lang | append: "|" -%}
+  {%- assign post_texts = merged.texts[post_lang] | default: t -%}
+  {%- capture teaser_html %}
+    <li>
+      <article class="merged-teaser" lang="{{ post_lang | escape }}">
+        <h2><a href="{{ post.url | relative_url | escape }}" hreflang="{{ post_lang | escape }}">{{ post.title | escape }}</a></h2>
+        <p class="merged-meta"><abbr class="merged-language" title="{{ post_texts.language_name | default: post_lang | escape }}">{{ post_lang | upcase | escape }}</abbr> <span lang="{{ lang | escape }}"><span aria-hidden="true">{{ t.separator | escape }}</span> {% include merged-date.html date=post.date %}</span></p>
+        {%- if post.description %}
+        <p>{{ post.description | escape }}</p>
+        {%- endif %}
+      </article>
+    </li>
+  {%- endcapture -%}
+  {%- assign all_html = all_html | append: teaser_html -%}
+  {%- if page.filter and post_lang == page.filter -%}
+    {%- assign filtered_count = filtered_count | plus: 1 -%}
+    {%- assign filtered_html = filtered_html | append: teaser_html -%}
+  {%- endif -%}
+{%- endfor -%}
+{%- assign filter = nil -%}
+{%- assign list_html = all_html -%}
+{%- if filtered_count > 0 -%}
+  {%- assign filter = page.filter -%}
+  {%- assign list_html = filtered_html -%}
+{%- endif -%}
+{%- comment -%} Only the blog languages count: a lang like fr or de-DE has no filter page. {%- endcomment -%}
+{%- assign language_count = 0 -%}
+{%- capture filter_links_html -%}
+{%- for filter_lang in merged.filter_languages -%}
+  {%- assign token = "|" | append: filter_lang | append: "|" -%}
+  {%- if post_languages contains token -%}
+    {%- assign language_count = language_count | plus: 1 -%}
+    {%- assign filter_url = language.blog.url | append: filter_lang | append: "/" %}
+    <li><a href="{{ filter_url | relative_url | escape }}" lang="{{ filter_lang | escape }}"{% if filter == filter_lang %} aria-current="page"{% endif %}>{{ merged.texts[filter_lang].language_name | default: filter_lang | escape }}</a></li>
+  {%- endif -%}
+{%- endfor -%}
+{%- endcapture %}
+<header class="merged-overview-header">
+  <h1>{{ page.title | escape }}</h1>
+  {%- if page.description %}
+  <p>{{ page.description | escape }}</p>
+  {%- endif %}
+</header>
+{%- if language_count > 1 %}
+<nav class="merged-filter" aria-label="{{ t.filter_label | escape }}">
+  <ul>
+    <li><a href="{{ language.blog.url | relative_url | escape }}"{% if filter == nil %} aria-current="page"{% endif %}>{{ t.filter_all | escape }}</a></li>{{ filter_links_html }}
+  </ul>
+</nav>
+{%- endif %}
+{%- if site.posts.size > 0 %}
+<ul class="merged-list">{{ list_html }}
+</ul>
+{%- else %}
+<p>{{ t.empty | escape }}</p>
+{%- endif %}
+<p class="merged-all"><a href="{{ '/feed.xml' | relative_url | escape }}">{{ t.feed | escape }}</a></p>
+{%- assign url = page.canonical_url | absolute_url %}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Blog",
+  "name": {% include merged-json.html value=page.title %},
+  {%- if page.description %}
+  "description": {% include merged-json.html value=page.description %},
+  {%- endif %}
+  "inLanguage": {% include merged-json.html value=lang %},
+  "url": {% include merged-json.html value=url %},
+  "publisher": { "@type": "Organization", "name": {% include merged-json.html value=merged.site_name %} }
+}
+</script>

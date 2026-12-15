@@ -1,0 +1,7 @@
+{%- comment -%}
+  Written by Merged (merged-app.de). A value as JSON for a JSON-LD block,
+  include it with value=...: jsonify alone leaves the characters <, > and &
+  as they are, so a title with a closing script tag would end the block.
+  Inside JSON strings the escapes \u003c, \u003e and \u0026 mean the same.
+{%- endcomment -%}
+{{ include.value | jsonify | replace: "&", "\u0026" | replace: "<", "\u003c" | replace: ">", "\u003e" }}

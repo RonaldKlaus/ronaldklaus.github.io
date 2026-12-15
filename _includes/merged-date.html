@@ -1,0 +1,9 @@
+{%- comment -%}
+  Written by Merged (merged-app.de). A date as <time> in the language of the
+  page (t from the layout), include it with date=...
+{%- endcomment -%}
+{%- assign merged_day = include.date | date: "%-d" -%}
+{%- assign merged_month_number = include.date | date: "%-m" | plus: 0 -%}
+{%- assign merged_month = t.months[merged_month_number] -%}
+{%- assign merged_year = include.date | date: "%Y" -%}
+<time datetime="{{ include.date | date: "%Y-%m-%d" | escape }}">{{ t.date_format | replace: "[day]", merged_day | replace: "[month]", merged_month | replace: "[year]", merged_year | escape }}</time>
