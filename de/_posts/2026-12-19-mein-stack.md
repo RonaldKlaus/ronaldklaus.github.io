@@ -7,6 +7,8 @@ excerpt_separator: ''
 date: 2026-12-19 22:20:56 +0100
 author: ronald-klaus
 ai_assisted: true
+image: "/assets/blog/mein-stack/gemini-generated-image-8hg50l8hg50l8hg5.webp"
+image_ai_generated: true
 lang: de
 permalink: "/de/blog/mein-stack/"
 faq:
@@ -20,6 +22,8 @@ faq:
 
 {% raw %}
 Merged läuft auf Ruby on Rails 8 mit Hotwire, PostgreSQL und einer einzigen Maschine bei fly.io in Frankfurt. Node, npm und eine separate JavaScript-App gibt es nicht. Mein Leitgedanke dabei: so wenig bewegliche Teile wie möglich, damit ich als Einzelner neben meinen anderen Apps den Überblick behalte. Hier erkläre ich, was ich gewählt habe und warum.
+
+![Techstack zu Merged: Rails, PostgreSQL, fly.io](/assets/blog/mein-stack/gemini-generated-image-8hg50l8hg50l8hg5.webp "ai-generated")
 
 ## Warum Rails 8 mit Hotwire?
 
