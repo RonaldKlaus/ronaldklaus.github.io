@@ -7,6 +7,7 @@ excerpt_separator: ''
 date: 2026-12-19 22:20:56 +0100
 author: ronald-klaus
 ai_assisted: true
+reviewed_by: Ronald Klaus
 image: "/assets/blog/mein-stack/gemini-generated-image-8hg50l8hg50l8hg5.webp"
 image_ai_generated: true
 lang: de
